@@ -1,4 +1,6 @@
 from __future__ import annotations
+
+import asyncio
 from pathlib import Path
 from typing import Callable, Any
 
@@ -12,6 +14,25 @@ except Exception:  # pragma: no cover - handled at runtime
 
 
 EmitFn = Callable[[PacketRow, str | None, dict[str, str], str | None, dict[str, list[str]]], None]
+
+
+def _get_or_create_event_loop() -> tuple[asyncio.AbstractEventLoop, bool]:
+    try:
+        return asyncio.get_event_loop_policy().get_event_loop(), False
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        return loop, True
+
+
+def _close_owned_event_loop(loop: asyncio.AbstractEventLoop) -> None:
+    if not loop.is_closed():
+        loop.close()
+    try:
+        if asyncio.get_event_loop_policy().get_event_loop() is loop:
+            asyncio.set_event_loop(None)
+    except RuntimeError:
+        pass
 
 
 def _safe_attr(obj, name: str, default: str = "") -> str:
@@ -283,9 +304,12 @@ def parse_capture(
             notify_error("PyShark is not installed. Please run: uv sync")
         return
 
+    eventloop, close_eventloop = _get_or_create_event_loop()
     try:
-        cap = pyshark.FileCapture(str(path), keep_packets=False)
+        cap = pyshark.FileCapture(str(path), keep_packets=False, eventloop=eventloop)
     except Exception as e:  # pragma: no cover
+        if close_eventloop:
+            _close_owned_event_loop(eventloop)
         if notify_error:
             notify_error(f"Failed to open capture: {e}")
         return
@@ -307,6 +331,8 @@ def parse_capture(
             cap.close()
         except Exception:
             pass
+        if close_eventloop:
+            _close_owned_event_loop(eventloop)
 
 
 def packets_to_text(packets: list[object], *, max_packets: int = 200, max_chars: int = 50000) -> str:
