@@ -176,7 +176,7 @@ class SettingsScreen(ModalScreen[Optional[Dict[str, Any]]]):
         cur = dict(self._current)
         init_base = str(cur.get("base_url") or self._llm.base_url)
         init_key = str(cur.get("api_key") or self._llm.api_key)
-        init_model = str(cur.get("model") or self._llm.model)
+        init_model = str(cur.get("model") or self._llm.model or "")
         # Pick provider by matching base URL prefix among YAML providers (fallback: Custom)
         prov = "Custom"
         for name, (url, _k) in self._presets.items():
