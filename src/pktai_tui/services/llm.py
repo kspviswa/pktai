@@ -6,6 +6,9 @@ from typing import Optional, List, Dict, Any
 from openai import AsyncOpenAI
 
 
+DEFAULT_MODEL = "qwen3:latest"
+
+
 class LLMService:
     """Thin abstraction over an OpenAI-compatible chat completion endpoint.
 
@@ -37,7 +40,7 @@ class LLMService:
         )
         # Many OpenAI-compatible servers require a key; Ollama ignores it
         api_key = os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY") or "ollama"
-        model = os.getenv("LLM_MODEL") or os.getenv("OLLAMA_MODEL")
+        model = os.getenv("LLM_MODEL") or os.getenv("OLLAMA_MODEL") or DEFAULT_MODEL
         # Allow override; default aligns with current UI expectations
         try:
             temperature = float(os.getenv("LLM_TEMPERATURE", "0.2"))
