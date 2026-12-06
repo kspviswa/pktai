@@ -1,8 +1,11 @@
+
+<div align="center">
+<img width="300" height="300" alt="pktai_logo" src="https://github.com/user-attachments/assets/6c81e7e1-6ae2-4335-b354-fb92cebd91d2" />
+</div>
+
 # pktai
 
 ### AI-assisted packet analysis in your terminal 🚀🤖📦💻
-
-<img width="300" height="300" alt="pktai_logo" src="https://github.com/user-attachments/assets/6c81e7e1-6ae2-4335-b354-fb92cebd91d2" />
 
 Meet pktai — a modern, Textual-powered TUI that blends Wireshark-like workflows with an AI copilot. Open a pcap, browse packets, and chat with an on-device LLM (via Ollama) to explain what’s going on. Apply Wireshark-style display filters or just ask in natural language — pktai routes the request to the right tool, instantly.
 
